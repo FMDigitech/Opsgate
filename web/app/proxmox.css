@@ -1,0 +1,72 @@
+@reference "./globals.css";
+.guest-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 8px;
+  padding: 16px 16px 0;
+  & > .guest-location, & > .guest-metrics, & > .resource-actions { grid-column: 1 / -1; }
+  & > .resource-actions { margin-inline: -16px; min-height: 48px; }
+}
+.guest-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px 20px;
+}
+.guest-usage {
+  display: grid;
+  gap: 8px;
+  & > span { grid-row: 3; }
+}
+.guest-card .guest-location { margin-top: -4px; }
+.guest-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) max-content minmax(0, 0.9fr) minmax(0, 2fr) max-content;
+  column-gap: 1rem;
+}
+.guest-row {
+  @apply grid items-center gap-x-4 gap-y-2 border-b px-4 py-3 last:border-0 transition-colors hover:bg-muted/70;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.3fr) 5.5rem minmax(0, 0.9fr) minmax(0, 2fr) max-content;
+  grid-template-columns: subgrid;
+  & .guest-location { @apply flex-col items-start gap-1; }
+  & .guest-location > :first-child { @apply max-w-full; }
+  & .guest-metrics { min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(6.25rem, auto); align-items: center; gap: 16px; }
+  & .guest-disk { @apply whitespace-nowrap; }
+  & .guest-usage { min-width: 0; gap: 4px; }
+  & .guest-actions > button { @apply whitespace-nowrap px-2 text-xs; }
+}
+@container console (width < 70rem) {
+  .guest-row {
+    & .guest-metrics { gap: 12px; }
+    & .guest-actions > button span { @apply sr-only; }
+    & .guest-actions > button { @apply size-9 gap-0 px-0 sm:size-8; }
+    & .resource-icon { display: none; }
+  }
+}
+@container console (width < 52rem) {
+  .guest-list { display: block; }
+  .guest-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    & > :nth-child(2) { justify-self: end; }
+    & .guest-location { grid-column: 1; flex-direction: row; justify-content: flex-start; }
+    & .guest-actions { grid-column: 2; grid-row: 2; }
+    & .guest-metrics { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; }
+    & .guest-usage { display: flex; flex-wrap: wrap; column-gap: 6px; align-items: center; }
+    & .guest-usage > :nth-child(2) { display: none; }
+  }
+}
+
+@media (width < 40rem) {
+  .pve-summary {
+    & > * { @apply px-3 py-2 text-xs; }
+    & > * > :nth-child(2) { @apply mt-0.5 gap-1 whitespace-nowrap; }
+    & svg, & [aria-hidden], & div > div:first-child > span { display:none; }
+  }
+  .pve-tabs {
+    justify-content: space-between;
+    gap: 0 8px;
+    & .tab { font-size: var(--text-xs); }
+    & .tab-count { display:none; }
+  }
+}

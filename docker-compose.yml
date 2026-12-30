@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    mem_limit: 512m # a ceiling, not a reservation: memory is taken only when needed (about 50 MB at rest)
+    environment:
+      POSTGRES_USER: opsgate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opsgate} # la porta non è pubblicata: raggiungibile solo da opsgate
+      POSTGRES_DB: opsgate
+    volumes:
+      - db18:/var/lib/postgresql # PostgreSQL 18 keeps its data in a versioned subfolder
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsgate -d opsgate"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  opsgate:
+    image: ghcr.io/fmdigitech/opsgate:${OPSGATE_VERSION:-latest} # a source checkout builds it (docker-compose.override.yml)
+    restart: unless-stopped
+    mem_limit: 256m # a ceiling too (about 20 MB at rest)
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOMEMLIMIT: 200MiB # below mem_limit, so that Go frees memory before the container is stopped for using too much
+      DATABASE_URL: postgres://opsgate:${POSTGRES_PASSWORD:-opsgate}@db:5432/opsgate?sslmode=disable
+      OPSGATE_ADMIN_EMAIL: ${OPSGATE_ADMIN_EMAIL:-admin@opsgate.local}
+      OPSGATE_ADMIN_PASSWORD: ${OPSGATE_ADMIN_PASSWORD:-} # optional: leave empty to create the admin account from the web UI on first visit
+      OPSGATE_TRUST_PROXY: ${OPSGATE_TRUST_PROXY:-false}
+    ports:
+      # Listens on all interfaces by default; set OPSGATE_BIND=127.0.0.1 for localhost only.
+      - "${OPSGATE_BIND:-0.0.0.0}:${OPSGATE_PORT:-8080}:8080"
+    volumes:
+      - data:/data # contiene secret.key: va incluso nei backup
+
+  # One-click updates from the web UI (install.sh enables it with COMPOSE_PROFILES=updater). It holds the Docker
+  # socket, i.e. root on this host, so it has no network and only accepts a newer version number from OpsGate.
+  updater:
+    image: docker:29-cli
+    profiles: [updater]
+    restart: unless-stopped
+    network_mode: none
+    depends_on: [opsgate]
+    command: ["sh", "/project/docker/updater.sh"]
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/project
+      - data:/data
+
+volumes:
+  db18:
+  data:

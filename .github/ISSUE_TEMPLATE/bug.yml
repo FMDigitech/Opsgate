@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove passwords, tokens, public addresses and host names before posting.** For a security problem use [Report a vulnerability](https://github.com/FMDigitech/Opsgate/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: OpsGate version
+      description: Shown at the bottom of the sidebar.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Installation or update, Hosts and SSH, Files, Docker, Kubernetes, Proxmox, Backups, Monitoring and agent, MCP and assistant, Users and directory, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce it, with a screenshot if it helps.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Distribution, CPU (amd64 or arm64) and Docker version of the server.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`cd /opt/opsgate && docker compose logs --tail 100 opsgate`"
+      render: text

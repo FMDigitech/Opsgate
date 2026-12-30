@@ -1,0 +1,14 @@
+name: Feature request
+description: Something OpsGate should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do, and how do you do it today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How should OpsGate do it?

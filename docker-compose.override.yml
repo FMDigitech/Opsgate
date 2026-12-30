@@ -1,0 +1,5 @@
+# Loaded automatically in a source checkout: build the image here instead of pulling it.
+# Installations get only docker-compose.yml.
+services:
+  opsgate:
+    build: .

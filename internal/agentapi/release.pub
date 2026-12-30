@@ -1,0 +1,2 @@
+# Public keys that sign the agent, one per line. Make one with: go run ./cmd/agent-sign keygen <private-key-file>
+l0aHjxfD80ljkYK334R8JiKBHeQUYkKJqK68Fa7vxhs=

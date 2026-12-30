@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authorize access – OpsGate</title>
+  <link rel="icon" href="/icon.svg">
+  <style>
+    * { box-sizing: border-box }
+    body {
+      color-scheme: dark;
+      background: #090a0b;
+      color: #fafafa;
+      margin: 0;
+      font: 15px/1.5 system-ui, sans-serif;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+    }
+    main { width: min(100%, 30rem); min-width: 0; overflow-wrap: anywhere }
+    header { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600 }
+    h1 { font-size: clamp(32px, 5vw, 38px); line-height: 1.2; letter-spacing: -.035em; font-weight: 700; margin: 32px 0 12px }
+    p { color: #c9cbd1; margin: 12px 0 }
+    strong, legend { color: #fafafa; font-weight: 600 }
+    code { color: #fafafa }
+    fieldset { border: none; padding: 0; margin: 24px 0; min-width: 0 }
+    legend { padding: 0; font-size: 16px }
+    label {
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-top: 8px;
+      background: #131416;
+      border: 1px solid #34363c;
+      border-radius: 12px;
+      color: #a7abb5;
+      cursor: pointer;
+    }
+    label strong { display: block; margin-bottom: 4px }
+    label:hover, button:hover { background: #292c32 }
+    label:has(:checked) { border-color: #ff8126; background: #23170f }
+    input { accent-color: #ff8126; flex-shrink: 0; align-self: flex-start; margin: 2px 0; width: 16px; height: 16px }
+    :focus-visible { outline: 2px solid #ff8126; outline-offset: 3px }
+    footer { display: flex; gap: 12px }
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid #43454a;
+      background: #131416;
+      color: #fafafa;
+    }
+    button[value="allow"] { background: #ff8126; color: #190c02; border-color: transparent }
+    button[value="allow"]:hover { background: #ff974d }
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="/icon.svg" width="32" height="32" alt="">OpsGate</header>
+  {{if .Error}}
+  <h1>Invalid request</h1>
+  <p>{{.Error}}</p>
+  {{else}}
+  <h1>Authorize access</h1>
+  <p><strong><bdi>{{.Client}}</bdi></strong> wants to use OpsGate as <strong><bdi>{{.Email}}</bdi></strong>.</p>
+  <p>You will return to <code><bdi>{{.Host}}</bdi></code>. Only allow access if you started this connection yourself.</p>
+  <form method="post" action="/oauth/authorize">
+    {{range $k, $v := .Hidden}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
+    <fieldset>
+      <legend>Access level</legend>
+      <label>
+        <input type="radio" name="level" value="read" checked>
+        <span><strong>Read only</strong>List hosts, run read-only commands and view logs</span>
+      </label>
+      {{if .Admin}}
+      <label>
+        <input type="radio" name="level" value="exec">
+        <span><strong>Execute</strong>Also make changes on trusted hosts. Changes on restricted hosts need approval.</span>
+      </label>
+      <label>
+        <input type="radio" name="level" value="privileged">
+        <span><strong>Privileged</strong>Also run routine sudo commands on trusted hosts. Sensitive/destructive commands and restricted hosts need approval.</span>
+      </label>
+      {{end}}
+    </fieldset>
+    <footer>
+      <button name="decision" value="allow">Allow</button>
+      <button name="decision" value="deny">Deny</button>
+    </footer>
+  </form>
+  {{end}}
+</main>
+</body>
+</html>
